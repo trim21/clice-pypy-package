@@ -1,0 +1,77 @@
+name: test
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - master
+    paths-ignore:
+      - .github/renovate.json
+      - .pre-commit-config.yaml
+      - readme.md
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - .github/renovate.json
+      - .pre-commit-config.yaml
+      - readme.md
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/_build_wheels.yaml
+
+  test:
+    name: test
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - windows-latest
+          - windows-11-arm
+          - macos-15
+          - macos-15-intel
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+    needs: build
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels
+          path: dist
+
+      - run: ls ./dist/
+        shell: bash
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+
+      - run: pip install clice-py --no-index --find-links=./dist/
+      - run: clice --help
+
+      # clice reads its resource directory from lib/clang/<major> beside the
+      # environment prefix, which is where the wheel puts it.
+      - name: Check the resource directory
+        run: |
+          python - <<'EOF'
+          import pathlib, sys
+
+          prefix = pathlib.Path(sys.prefix)
+          found = sorted((prefix / "lib" / "clang").glob("*/include/stddef.h"))
+          assert found, "no clang resource directory under {}".format(prefix)
+          print(found[0])
+          EOF
+
+  test-pass:
+    name: test-pass
+    runs-on: ubuntu-slim
+    needs:
+      - test
+    steps:
+      - run: echo success

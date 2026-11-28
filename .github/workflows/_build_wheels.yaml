@@ -1,0 +1,30 @@
+name: build wheels
+
+on:
+  workflow_call:
+
+jobs:
+  wheels:
+    runs-on: "ubuntu-26.04"
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v10.3.1
+        with:
+          activate-environment: true
+          python-version: "3.12"
+
+      - run: uv sync --locked
+
+      - run: python build.py
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: wheels
+          path: dist

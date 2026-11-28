@@ -1,0 +1,78 @@
+[build-system]
+requires = ["non-exists-package"]
+build-backend = "non-exists-backend"
+
+[project]
+name = "gen-clice-py"
+requires-python = ">=3.12"
+version = '0.0.1'
+classifiers = [
+  "Private :: Do Not Upload",
+]
+dependencies = [
+  "httpx ; python_version >= '3.10'",
+  "pydantic ; python_version >= '3.10'",
+  "jinja2 ; python_version >= '3.10'",
+]
+
+[tool.uv]
+package = false
+
+[tool.pyright]
+typeCheckingMode = "strict"
+
+[tool.pack-binary]
+cmd = 'clice'
+
+context = { version = '1.0.0' }
+
+[tool.pack-binary.project]
+name = "clice-py"
+requires-python = ">=3.0"
+version = '1.0.0.0'
+description = "a C/C++ language server built on LLVM/Clang"
+readme = "readme.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+classifiers = [
+  "Programming Language :: C++",
+  "Topic :: Software Development",
+  "Topic :: Text Editors",
+]
+keywords = ["language-server", "lsp", "clangd", "c++"]
+
+authors = [
+  { name = "clice" },
+]
+maintainers = [
+  { name = "trim21" },
+]
+
+[tool.pack-binary.project.urls]
+source = 'https://github.com/clice-io/clice'
+repository = 'https://github.com/trim21/clice-py'
+homepage = 'https://docs.clice.io/clice/'
+
+[[tool.pack-binary.target]]
+url = "https://github.com/clice-io/clice/releases/download/v{{ version }}/clice-{{ version }}.x86_64-unknown-linux-gnu.tar.gz"
+tag = "manylinux_2_17_x86_64"
+
+[[tool.pack-binary.target]]
+url = "https://github.com/clice-io/clice/releases/download/v{{ version }}/clice-{{ version }}.aarch64-unknown-linux-gnu.tar.gz"
+tag = "manylinux_2_17_aarch64"
+
+[[tool.pack-binary.target]]
+url = "https://github.com/clice-io/clice/releases/download/v{{ version }}/clice-{{ version }}.aarch64-apple-darwin.tar.gz"
+tag = "macosx_13_0_arm64"
+
+[[tool.pack-binary.target]]
+url = "https://github.com/clice-io/clice/releases/download/v{{ version }}/clice-{{ version }}.x86_64-apple-darwin.tar.gz"
+tag = "macosx_13_0_x86_64"
+
+[[tool.pack-binary.target]]
+url = "https://github.com/clice-io/clice/releases/download/v{{ version }}/clice-{{ version }}.x86_64-w64-mingw32.zip"
+tag = "win_amd64"
+
+[[tool.pack-binary.target]]
+url = "https://github.com/clice-io/clice/releases/download/v{{ version }}/clice-{{ version }}.aarch64-w64-mingw32.zip"
+tag = "win_arm64"

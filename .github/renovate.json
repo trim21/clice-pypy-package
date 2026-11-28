@@ -1,0 +1,28 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>trim21/renovate-config",
+    "github>trim21/renovate-config:python"
+  ],
+  "rangeStrategy": "pin",
+  "packageRules": [
+    {
+      "matchManagers": ["pep621"],
+      "matchDepNames": ["python"],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "jsonata",
+      "managerFilePatterns": ["**/pyproject.toml"],
+      "fileFormat": "toml",
+      "matchStrings": ["[{'currentValue': tool.'pack-binary'.context.version}]"],
+      "depNameTemplate": "clice-io/clice",
+      "packageNameTemplate": "clice-io/clice",
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "labels": ["ci:auto-merge", "dependencies"],
+  "prConcurrentLimit": 3
+}
