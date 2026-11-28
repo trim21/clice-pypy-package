@@ -58,6 +58,7 @@ jobs:
       # clice reads its resource directory from lib/clang/<major> beside the
       # environment prefix, which is where the wheel puts it.
       - name: Check the resource directory
+        shell: bash
         run: |
           python - <<'EOF'
           import pathlib, sys
