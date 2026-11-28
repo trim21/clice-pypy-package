@@ -50,7 +50,7 @@ maintainers = [
 
 [tool.pack-binary.project.urls]
 source = 'https://github.com/clice-io/clice'
-repository = 'https://github.com/trim21/clice-py'
+repository = 'https://github.com/trim21/clice-pypy-package'
 homepage = 'https://docs.clice.io/clice/'
 
 [[tool.pack-binary.target]]
