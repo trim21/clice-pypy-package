@@ -31,7 +31,7 @@ context = { version = '1.0.0' }
 [tool.pack-binary.project]
 name = "clice"
 requires-python = ">=3.0"
-version = '1.0.0.1'
+version = '1.0.0.2'
 description = "a C/C++ language server built on LLVM/Clang"
 readme = "readme.md"
 license = "Apache-2.0"
