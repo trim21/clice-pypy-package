@@ -52,7 +52,7 @@ jobs:
         with:
           python-version: "3.x"
 
-      - run: pip install clice-py --no-index --find-links=./dist/
+      - run: pip install clice --no-index --find-links=./dist/
       - run: clice --help
 
       # clice reads its resource directory from lib/clang/<major> beside the
