@@ -24,6 +24,8 @@ typeCheckingMode = "strict"
 [tool.pack-binary]
 cmd = 'clice'
 
+readme_url = 'https://raw.githubusercontent.com/clice-io/clice/v{{ version }}/README.md'
+
 context = { version = '1.0.0' }
 
 [tool.pack-binary.project]

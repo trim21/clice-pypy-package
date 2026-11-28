@@ -39,6 +39,8 @@ clice-py/
 
 clice 用 clang 的 `GetResourcesPath` 定位资源目录：它会去掉可执行文件所在目录，再拼上 `lib/clang/<major>`。所以安装后 `<prefix>/bin/clice` 对应 `<prefix>/lib/clang/23`，与上游归档里的相对布局一致。
 
+wheel 的 long description（METADATA 里的 `Description`）由两段拼成：本仓库 `readme.md` 的前言，加上上游对应 tag 的 README（`[tool.pack-binary].readme_url` 是带 `{{ version }}` 的模板）。上游 README 里的相对链接（目前只有 logo）会被补成 `raw.githubusercontent.com` 上对应 tag 的绝对地址，因为包索引页面没有仓库里的文件。上游发版时只需改 `context.version`，README 内容自动跟着 tag 走。
+
 ### 支持的平台
 
 上游 v1.0.0 发布的发行包与对应 wheel tag：
@@ -67,6 +69,7 @@ python build.py
 所有打包配置位于 `pyproject.toml` 的 `[tool.pack-binary]` 段：
 
 - `cmd`: 归档内的顶层目录名，也是命令名（`clice`）
+- `readme_url`: 上游 README 的 URL 模板，构建时按 `context.version` 渲染
 - `context.version`: clice 上游版本号
 - `project`: 最终 wheel 的 PyPI 项目元数据（名称、版本、描述、作者等）
 - `target`: 各平台下载 URL 模板和 wheel tag

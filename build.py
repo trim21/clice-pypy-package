@@ -2,18 +2,19 @@ import base64
 import copy
 import hashlib
 import io
+import re
 import stat
 import tarfile
+import tomllib
 import zipfile
 from dataclasses import dataclass, field
 from email.headerregistry import Address
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
-import tomllib
 
+import httpx
 import jinja2
 import pydantic
-import httpx
 
 
 @dataclass(kw_only=True, slots=True, frozen=True)
@@ -25,6 +26,7 @@ class Target:
 @dataclass(kw_only=True, slots=True, frozen=True)
 class Config:
     cmd: str
+    readme_url: str
     context: dict[str, str] = field(default_factory=dict[str, str])
     target: list[Target]
 
@@ -46,6 +48,8 @@ def main():
 
     output = Path("dist")
     output.mkdir(exist_ok=True, parents=True)
+
+    description = compose_readme(project, config)
 
     for target in config.target:
         name = project["name"]
@@ -81,7 +85,7 @@ def main():
             ).encode()
         )
 
-        meta_file = "\n".join(generate_metadata(project)) + "\n"
+        meta_file = "\n".join(generate_metadata(project, description)) + "\n"
 
         files[dist_info_path.joinpath("METADATA").as_posix()] = File(
             content=meta_file.encode()
@@ -124,6 +128,34 @@ def download(url: str) -> bytes:
     resp = httpx.get(url, follow_redirects=True)
     resp.raise_for_status()
     return resp.read()
+
+
+RELATIVE_SRC = re.compile(r'(src=")(?!https?:)([^"]+")')
+
+
+def compose_readme(project: dict[str, Any], config: Config) -> str:
+    """The project's own notes, then the upstream README of the tagged release.
+
+    The upstream README's relative links point into the repository, which a
+    package index does not have, so they are made absolute against the raw
+    file's own directory.
+    """
+    url = jinja2.Template(config.readme_url).render(**config.context)
+    print("downloading", url)
+
+    upstream = download(url).decode("utf8")
+    raw_dir = url.rsplit("/", 1)[0] + "/"
+    upstream = RELATIVE_SRC.sub(
+        lambda match: match.group(1) + raw_dir + match.group(2), upstream
+    )
+
+    notes = Path(project["readme"]).read_text("utf8")
+
+    return (
+        notes.rstrip()
+        + "\n\n---\n\nThe rest of this page is the upstream README.\n\n"
+        + upstream.lstrip()
+    )
 
 
 def unpack(url: str, data: bytes) -> dict[str, tuple[bytes, int]]:
@@ -192,7 +224,7 @@ def load_pyproject():
     return p
 
 
-def generate_metadata(project: dict[str, Any]):
+def generate_metadata(project: dict[str, Any], description: str):
     meta = copy.deepcopy(project)
     yield "Metadata-Version: 2.4"
 
@@ -245,7 +277,7 @@ def generate_metadata(project: dict[str, Any]):
     if readme:
         yield "Description-Content-Type: text/markdown; charset=UTF-8; variant=GFM"
         yield ""
-        yield Path(readme).read_text("utf8")
+        yield description
 
     if meta:
         raise ValueError(
