@@ -18,6 +18,7 @@
       "managerFilePatterns": ["**/pyproject.toml"],
       "fileFormat": "toml",
       "matchStrings": ["[{'currentValue': tool.'pack-binary'.context.version}]"],
+      "extractVersionTemplate": "^v(?<version>.*)$",
       "depNameTemplate": "clice-io/clice",
       "packageNameTemplate": "clice-io/clice",
       "datasourceTemplate": "github-releases"
