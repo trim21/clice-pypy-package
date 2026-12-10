@@ -35,7 +35,8 @@ clice-py/
 `build.py` 从 clice 的 GitHub Releases 下载各平台归档（Linux/macOS 是 `.tar.gz`，Windows 是 `.zip`），解开后把整棵树放进 wheel：
 
 - `clice/bin/clice`（Windows 为 `clice.exe`）→ wheel 的 `<pkg>.data/scripts/`，安装后是环境 bin 里的 `clice`；
-- `clice/lib/clang/<major>/…` → wheel 的 `<pkg>.data/data/lib/clang/<major>/`，安装后位于环境前缀的 `lib/clang/<major>`。
+- `clice/lib/clang/<major>/…` → wheel 的 `<pkg>.data/data/lib/clang/<major>/`，安装后位于环境前缀的 `lib/clang/<major>`；
+- 上游同 tag 源码归档里 `docs/**/*.md` → wheel 的 `<pkg>.data/data/share/doc/clice/`，安装后位于环境前缀的 `share/doc/clice/`（只带 Markdown 源码，不带构建出的站点）。
 
 clice 用 clang 的 `GetResourcesPath` 定位资源目录：它会去掉可执行文件所在目录，再拼上 `lib/clang/<major>`。所以安装后 `<prefix>/bin/clice` 对应 `<prefix>/lib/clang/23`，与上游归档里的相对布局一致。
 
@@ -70,6 +71,7 @@ python build.py
 
 - `cmd`: 归档内的顶层目录名，也是命令名（`clice`）
 - `readme_url`: 上游 README 的 URL 模板，构建时按 `context.version` 渲染
+- `source_url`: 上游源码归档的 URL 模板，从中取该 tag 的 `docs/**/*.md`
 - `context.version`: clice 上游版本号
 - `project`: 最终 wheel 的 PyPI 项目元数据（名称、版本、描述、作者等）
 - `target`: 各平台下载 URL 模板和 wheel tag

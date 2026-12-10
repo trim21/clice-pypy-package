@@ -26,12 +26,14 @@ cmd = 'clice'
 
 readme_url = 'https://raw.githubusercontent.com/clice-io/clice/v{{ version }}/README.md'
 
+source_url = 'https://github.com/clice-io/clice/archive/refs/tags/v{{ version }}.tar.gz'
+
 context = { version = '1.2.0' }
 
 [tool.pack-binary.project]
 name = "clice"
 requires-python = ">=3.0"
-version = '1.2.0.0'
+version = '1.2.0.1'
 description = "a C/C++ language server built on LLVM/Clang"
 readme = "readme.md"
 license = "Apache-2.0"
