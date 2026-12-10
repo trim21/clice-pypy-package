@@ -27,6 +27,7 @@ class Target:
 class Config:
     cmd: str
     readme_url: str
+    source_url: str
     context: dict[str, str] = field(default_factory=dict[str, str])
     target: list[Target]
 
@@ -51,18 +52,21 @@ def main():
 
     description = compose_readme(project, config)
 
+    name = project["name"]
+    version = project["version"]
+
+    package_name_with_version = name.replace("-", "_") + "-" + version
+
+    docs = package_docs(package_name_with_version, config)
+
     for target in config.target:
-        name = project["name"]
-        version = project["version"]
-
-        package_name_with_version = name.replace("-", "_") + "-" + version
-
         url = jinja2.Template(target.url).render(**config.context)
         print("downloading", url)
 
         members = unpack(url, download(url))
 
         files = package_files(package_name_with_version, config.cmd, members)
+        files.update(docs)
 
         dist_info_path = Path(package_name_with_version + ".dist-info")
 
@@ -212,6 +216,33 @@ def package_files(
 
     if not files:
         raise ValueError("no bin/ or lib/ files under {}/ in the archive".format(cmd))
+
+    return files
+
+
+def package_docs(package_name_with_version: str, config: Config) -> dict[str, File]:
+    """The docs' Markdown sources of the release tag, without the built site.
+
+    A GitHub source archive wraps the repository in `clice-<version>/`; the
+    pages keep their own layout under the environment's share/doc/clice.
+    """
+    url = jinja2.Template(config.source_url).render(**config.context)
+    print("downloading", url)
+
+    members = unpack(url, download(url))
+    data_path = Path(package_name_with_version + ".data")
+
+    files: dict[str, File] = {}
+    for name, (content, _mode) in members.items():
+        parts = PurePosixPath(name).parts
+        if len(parts) < 3 or parts[1] != "docs" or not name.endswith(".md"):
+            continue
+
+        destination = data_path.joinpath("data", "share", "doc", config.cmd, *parts[2:])
+        files[destination.as_posix()] = File(content=content)
+
+    if not files:
+        raise ValueError("no docs/**/*.md files in the source archive")
 
     return files
 
